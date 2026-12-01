@@ -1,8 +1,7 @@
-import { environment } from "@/environment/environment";
 import axios from "axios";
 
 export const httpClient = axios.create({
-  baseURL: environment.baseUrl,
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
   headers: {
     "Access-Control-Allow-Origin": "*",
     "ngrok-skip-browser-warning": true,

@@ -16,7 +16,7 @@ There are no automated tests in this project.
 
 ## Architecture
 
-This is a **Next.js 14 App Router** frontend for Liga CUBB (a basketball league in Argentina). It is a read-only display app — all data comes from a REST API at `api.ligacubb.com.ar` (or `localhost:8081` in dev, configured in `src/environment/environment.ts`).
+This is a **Next.js 14 App Router** frontend for Liga CUBB (a basketball league in Argentina). It is a read-only display app — all data comes from a REST API at `api.ligacubb.com.ar` (configured via `NEXT_PUBLIC_API_URL` in `.env`).
 
 ### Data flow
 
@@ -65,7 +65,7 @@ Key variables:
 - `NEXT_PUBLIC_PRIMARY_COLOR` — hex color applied globally via the `--color-primary` CSS variable and a MUI ThemeProvider
 - `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_BRAND_SUBTITLE` — shown in NavBar alt text, Footer, metadata
 - `NEXT_PUBLIC_LOGO_PATH` — path inside `/public` or an absolute URL
-- `NEXT_PUBLIC_API_URL` — backend base URL (overrides the dev/prod auto-switch in `environment.ts`)
+- `NEXT_PUBLIC_API_URL` — backend base URL used by `httpClient` (required)
 - `NEXT_PUBLIC_HOME_SLIDES` — JSON array of `HomeSlide` objects to replace the carousel entries
 
 The `--color-primary` CSS variable is injected on `<html>` in `MainLayout`. All components use `var(--color-primary)` in inline styles or `style={{ backgroundColor: "var(--color-primary)" }}` — never hardcoded hex values. CSS modules (loading spinners) also use `var(--color-primary)`.
