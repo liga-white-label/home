@@ -1,5 +1,6 @@
 "use client";
 import "../globals.css";
+import Script from "next/script";
 import { NavBar } from "./NavBar";
 import { Footer } from "./Footer";
 import { CustomDrawer } from "./CustomDrawer";
@@ -31,6 +32,11 @@ export const MainLayout = ({
           <Footer />
           <CustomDrawer />
         </div>
+        <Script
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "ce1225fa269c40778c7359777bdf2c08"}'
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
