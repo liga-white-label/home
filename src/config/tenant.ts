@@ -4,6 +4,8 @@ export const tenantConfig = {
     subtitle:
       process.env.NEXT_PUBLIC_BRAND_SUBTITLE ??
       "Club Universitario de Bahía Blanca",
+    // Short phrase shown under the brand in the footer. Optional.
+    tagline: process.env.NEXT_PUBLIC_BRAND_TAGLINE ?? null,
     // "||" (no "??"): valores hex como "#000000" quedan vacíos si el .env no
     // los envuelve en comillas (dotenv corta desde el "#" como si fuera un
     // comentario) — "??" no cae al default ante un string vacío, "||" sí.

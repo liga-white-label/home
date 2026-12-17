@@ -27,13 +27,14 @@ export const MatchScore: FC<MatchScoreProps> = ({
       py={isSmallDevice ? 0.5 : 1}
       borderRadius="4px"
       display="flex"
+      flexDirection={isLive && isSmallDevice ? "column" : "row"}
       justifyContent="center"
       alignItems="center"
       minWidth={isSmallDevice ? 50 : 70}
       sx={{
         transition: "all 0.2s ease",
         position: "relative",
-        gap: isLive ? 1 : 0,
+        gap: isLive ? (isSmallDevice ? 0.25 : 1) : 0,
         "&:after": isSmallDevice
           ? {
               content: "''",
@@ -69,6 +70,7 @@ export const MatchScore: FC<MatchScoreProps> = ({
         color="var(--color-text)"
         fontWeight="bold"
         textAlign="center"
+        whiteSpace="nowrap"
       >
         {status === MatchStatus.JUGADO || isLive
           ? `${homeTeamGoals ?? 0} - ${awayTeamGoals ?? 0}`

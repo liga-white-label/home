@@ -1,9 +1,11 @@
 "use client";
+import { useEffect, useState } from "react";
 import { TablaEstadisticas } from "../TablaEstadisticas";
 import LoadingScreen from "../loading/Loading";
 import { useGoleadoresCategoriaQuery } from "@/repositories/CategoriaRepository";
 import { useAccumulatedScorersQuery } from "@/repositories/SeasonRepository";
 import { GoleadoresMapper } from "@/app/models/FaseCampeonato";
+import { STATS_PAGE_SIZE } from "@/app/models/PageResponse";
 
 interface EstadisticasPageProps {
   categoryId: string;
@@ -23,16 +25,25 @@ export const EstadisticasPage: React.FC<EstadisticasPageProps> = ({
   categoryName = "",
 }) => {
   const isSeason = !!seasonInfo?.aperturaId && !!seasonInfo?.clausuraId;
+  const [page, setPage] = useState(0);
 
-  const { data: goleadoresCategoria = [], isLoading: goleadoresCategoriaLoading } =
-    useGoleadoresCategoriaQuery(!isSeason ? categoryId : "");
+  // Back to the first page whenever the source of the table changes.
+  useEffect(() => {
+    setPage(0);
+  }, [categoryId, isSeason, categoryName]);
 
-  const { data: goleadoresSeason = [], isLoading: goleadoresSeasonLoading } =
-    useAccumulatedScorersQuery({
-      aperturaLeagueId: isSeason ? seasonInfo!.aperturaId : "",
-      clausuraLeagueId: isSeason ? seasonInfo!.clausuraId : "",
-      categoryName,
-    });
+  const { data: goleadoresCategoria, isLoading: goleadoresCategoriaLoading } =
+    useGoleadoresCategoriaQuery(!isSeason ? categoryId : "", page);
+
+  const { data: goleadoresSeason, isLoading: goleadoresSeasonLoading } =
+    useAccumulatedScorersQuery(
+      {
+        aperturaLeagueId: isSeason ? seasonInfo!.aperturaId : "",
+        clausuraLeagueId: isSeason ? seasonInfo!.clausuraId : "",
+        categoryName,
+      },
+      page
+    );
 
   const goleadores = isSeason ? goleadoresSeason : goleadoresCategoria;
   const goleadoresLoading = isSeason
@@ -45,7 +56,14 @@ export const EstadisticasPage: React.FC<EstadisticasPageProps> = ({
 
   return (
     <div className="flex flex-col h-full w-full gap-5">
-      <TablaEstadisticas data={goleadores.map(GoleadoresMapper)} tipo="goleadores" />
+      <TablaEstadisticas
+        data={(goleadores?.content ?? []).map(GoleadoresMapper)}
+        tipo="goleadores"
+        page={page}
+        pageSize={STATS_PAGE_SIZE}
+        totalPages={goleadores?.totalPages ?? 1}
+        onPageChange={setPage}
+      />
     </div>
   );
 };

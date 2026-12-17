@@ -1,6 +1,7 @@
 "use client";
 
 import { CategoriaPageBase } from "@/app/components/categoria/CategoriaPageBase";
+import { TemporadaAnteriorBanner } from "@/app/components/temporadas/TemporadaAnteriorBanner";
 import LoadingScreen from "@/app/components/loading/Loading";
 import { useCampeonatoQuery } from "@/repositories/CampeonatoRepository";
 import { useAllZonaCategoriasQuery } from "@/repositories/ZonaRepository";
@@ -69,12 +70,15 @@ export default function Home() {
       : null;
 
   return (
-    <CategoriaPageBase
-      title={`${categoria?.name}`}
-      id={idCategoria.toString()}
-      seasonInfo={seasonInfo}
-      hidePosiciones={hidePosiciones}
-      isZonal={isZonal}
-    />
+    <>
+      <TemporadaAnteriorBanner campeonatoId={idCampeonato.toString()} />
+      <CategoriaPageBase
+        title={`${categoria?.name}`}
+        id={idCategoria.toString()}
+        seasonInfo={seasonInfo}
+        hidePosiciones={hidePosiciones}
+        isZonal={isZonal}
+      />
+    </>
   );
 }

@@ -41,7 +41,6 @@ const itemStyle: React.CSSProperties = {
   cursor: "pointer",
 };
 
-const INSTITUCIONAL_KEY = "institucional";
 const disciplinaKey = (label: string) => `disciplina:${label}`;
 
 export const LinkNavigator = () => {
@@ -53,17 +52,6 @@ export const LinkNavigator = () => {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
   useClickOutside(navRef, () => setOpenMenu(null));
-
-  const institucionalItems = [
-    { label: "Autoridades", href: "/institucional/autoridades" },
-    { label: "Departamentos", href: "/institucional/departamentos" },
-    { label: "Reglamento y Estatuto", href: "/institucional/reglamento-y-estatuto" },
-    {
-      label: "Boletines",
-      href: "https://drive.google.com/drive/folders/1hvEhLrPRxTow07kCjpUf6MG0BotCps-j?usp=sharing",
-      external: true,
-    },
-  ];
 
   if (isLoadingMenu) {
     return (
@@ -191,53 +179,6 @@ export const LinkNavigator = () => {
         <span className={navLinkClass(false)}>No hay torneos</span>
       )}
 
-      {/* Institucional dropdown */}
-      <div className="relative">
-        <button
-          onClick={() => toggleMenu(INSTITUCIONAL_KEY)}
-          className={navLinkClass(path.includes("institucional"))}
-        >
-          Institucional <ChevronDown />
-          {path.includes("institucional") && (
-            <span
-              className="absolute bottom-0 left-0 w-full h-0.5 rounded-full"
-              style={{ backgroundColor: "rgba(var(--color-gradient),1)" }}
-            />
-          )}
-        </button>
-
-        <AnimatePresence>
-          {openMenu === INSTITUCIONAL_KEY && (
-            <motion.div
-              key="institucional-dropdown"
-              style={dropdownStyle}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-            >
-              {institucionalItems.map((item) => (
-                <button
-                  key={item.href}
-                  style={itemStyle}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-surface-hover)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-                  onClick={() => {
-                    setOpenMenu(null);
-                    if (item.external) {
-                      window.open(item.href, "_blank", "noopener,noreferrer");
-                    } else {
-                      router.push(item.href);
-                    }
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
     </div>
   );
 };

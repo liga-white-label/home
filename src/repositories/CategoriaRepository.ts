@@ -1,6 +1,16 @@
 import { Categoria } from "@/app/models/Categoria";
 import { GeneroEnum } from "@/app/utils/enums/GeneroEnum";
-import { useQueries, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQueries,
+  useQuery,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import {
+  PageParams,
+  PageResponse,
+  STATS_PAGE_SIZE,
+} from "@/app/models/PageResponse";
 import { httpClient } from "@/app/utils/httpClient";
 import { MatchStatus, partidoMapper, SimplifiedMatch } from "@/app/models/Match";
 import { Team } from "@/app/models/Equipo";
@@ -40,8 +50,18 @@ export class CategoriaRepository {
     oneFase: (idFase: string, fecha?: number) => ["fases", idFase + fecha],
     partido: (idPartido: string, dateNumber?: number) => [idPartido + dateNumber],
     lastTeams: (idFase: string) => ["lastTeams", idFase],
-    goleadores: (idFase: string) => ["goleadores", idFase],
-    amarillas: (idFase: string) => ["amarillas", idFase],
+    goleadores: (idFase: string, page: number, size: number) => [
+      "goleadores",
+      idFase,
+      page,
+      size,
+    ],
+    amarillas: (idFase: string, page: number, size: number) => [
+      "amarillas",
+      idFase,
+      page,
+      size,
+    ],
     currentDate: (idCat: string) => ["currentDate" + idCat],
     currentDateGroup: (phaseId: string) => ["currentDateGroup" + phaseId],
     groupMatches: (phaseId: string, fecha?: number) => ["groupMatches", phaseId + fecha],
@@ -120,16 +140,18 @@ export class CategoriaRepository {
     return data;
   };
 
-  getGoleadores = async (categoryId: string) => {
-    const { data } = await httpClient.get<any>(
-      `tournament/league/categories/get-scorers?categoryId=${categoryId}`
+  getGoleadores = async (categoryId: string, { page, size }: PageParams) => {
+    const { data } = await httpClient.get<PageResponse<any>>(
+      `tournament/league/categories/get-scorers`,
+      { params: { categoryId, page, size } }
     );
     return data;
   };
 
-  getAmarillas = async (categoryId: string) => {
-    const { data } = await httpClient.get<any>(
-      `tournament/league/categories/get-yellow-cards?categoryId=${categoryId}`
+  getAmarillas = async (categoryId: string, { page, size }: PageParams) => {
+    const { data } = await httpClient.get<PageResponse<any>>(
+      `tournament/league/categories/get-yellow-cards`,
+      { params: { categoryId, page, size } }
     );
     return data;
   };
@@ -285,18 +307,28 @@ export const useGetFaseCuadrangularQuery = (faseId: string) =>
     queryFn: () => repo.getFaseCuadrangular(faseId),
   });
 
-export const useGoleadoresCategoriaQuery = (id: string) => {
+export const useGoleadoresCategoriaQuery = (
+  id: string,
+  page: number,
+  size: number = STATS_PAGE_SIZE
+) => {
   return useQuery({
-    queryKey: repo.keys.goleadores(id),
-    queryFn: () => repo.getGoleadores(id),
+    queryKey: repo.keys.goleadores(id, page, size),
+    queryFn: () => repo.getGoleadores(id, { page, size }),
+    placeholderData: keepPreviousData,
     enabled: id !== "",
   });
 };
 
-export const useAmarillasCategoriaQuery = (id: string) => {
+export const useAmarillasCategoriaQuery = (
+  id: string,
+  page: number,
+  size: number = STATS_PAGE_SIZE
+) => {
   return useQuery({
-    queryKey: repo.keys.amarillas(id),
-    queryFn: () => repo.getAmarillas(id),
+    queryKey: repo.keys.amarillas(id, page, size),
+    queryFn: () => repo.getAmarillas(id, { page, size }),
+    placeholderData: keepPreviousData,
     enabled: id !== "",
   });
 };

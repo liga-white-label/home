@@ -1,79 +1,170 @@
-import { Instagram, Email } from "@mui/icons-material";
+"use client";
+import Link from "next/link";
 import { tenantConfig } from "@/config/tenant";
+import { useActiveCampeonatos } from "@/app/hooks/useActiveCampeonatos";
+import { useAllEquiposQuery } from "@/repositories/EquipoRepository";
+import { TabsEnum } from "@/app/components/categoria/CategoriaPageBase";
+import { Team } from "@/app/models/Equipo";
+
+const DARK_SHADE = "color-mix(in srgb, var(--color-primary) 78%, black)";
+
+const developers = [
+  { name: "Joaquin Franciscutti", link: "https://linkedin.com/in/jfranciscutti" },
+  { name: "Julian Acttis", link: "https://linkedin.com/in/julian-acttis" },
+];
+
+// Teams are registered once per category: keep one entry per club shield.
+const uniqueClubs = (teams: Team[] | undefined): Team[] => {
+  const seen = new Set<string>();
+  return (teams ?? []).filter((team) => {
+    if (!team.logoUrl || seen.has(team.logoUrl)) return false;
+    seen.add(team.logoUrl);
+    return true;
+  });
+};
+
+const SectionTitle = ({ children }: { children: React.ReactNode }) => (
+  <h2 className="text-sm font-bold mb-2.5 pb-1.5 border-b-2 border-white inline-block">
+    {children}
+  </h2>
+);
 
 export const Footer = () => {
-  const { name, subtitle } = tenantConfig.brand;
+  const { name, subtitle, tagline } = tenantConfig.brand;
   const { instagramHandle, instagramUrl, email } = tenantConfig.contact;
-  const { copyrightYear } = tenantConfig.meta;
+  const { ligaActual, categorias } = useActiveCampeonatos();
+  const { data: teams } = useAllEquiposQuery();
 
-  const developers = [
-    {
-      name: "Joaquin Franciscutti",
-      link: "https://linkedin.com/in/jfranciscutti",
-    },
-    { name: "Julian Acttis", link: "https://linkedin.com/in/julian-acttis" },
-    { name: "Gino Leonardo", link: "https://www.linkedin.com/in/ginoleonardo/" },
-  ];
+  const clubs = uniqueClubs(teams);
+  const firstCategory = categorias[0];
+  const categoryHref = (tab: TabsEnum) =>
+    ligaActual && firstCategory
+      ? `/campeonatos/${ligaActual.id}/categorias/${firstCategory.id}?tab=${tab}`
+      : null;
+
+  const competitionLinks = [
+    { label: "Fixture", href: categoryHref(TabsEnum.FIXTURE) },
+    { label: "Posiciones", href: categoryHref(TabsEnum.POSICIONES) },
+    { label: "Goleadores", href: categoryHref(TabsEnum.ESTADISTICAS) },
+    { label: "Clubes", href: clubs.length ? "#clubes" : null },
+  ].filter((l): l is { label: string; href: string } => l.href !== null);
 
   return (
-    <footer className="text-white" style={{ backgroundColor: "var(--color-primary)" }}>
-      <div className="container mx-auto py-10 px-6">
-        <div className="flex flex-col items-center">
-          <h2 className="text-3xl font-bold mb-2">{name}</h2>
-          {subtitle && <p className="text-lg mb-8">{subtitle}</p>}
+    <footer
+      className="relative overflow-hidden text-white text-sm"
+      style={{ backgroundColor: "var(--color-primary)" }}
+    >
+      <svg
+        className="absolute pointer-events-none"
+        style={{ right: -60, top: -40, width: 280 }}
+        viewBox="0 0 260 260"
+        fill="none"
+        stroke="white"
+        strokeOpacity={0.14}
+        strokeWidth={3}
+        aria-hidden="true"
+      >
+        <circle cx="130" cy="130" r="90" />
+        <path d="M130 0v260" />
+        <circle cx="130" cy="130" r="4" />
+      </svg>
 
-          <div className="flex flex-col items-center gap-6 mb-8">
-            {instagramUrl && (
-              <a
-                href={instagramUrl}
-                className="hover:opacity-80 p-4 rounded-full transition-opacity duration-300 flex items-center"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Instagram className="h-12 w-12" />
-                {instagramHandle && (
-                  <span className="ml-2 text-lg font-medium">
-                    @{instagramHandle}
-                  </span>
-                )}
-              </a>
-            )}
-
-            {email && (
-              <div className="flex items-center hover:opacity-80 transition-opacity duration-300">
-                <Email className="mr-2 h-6 w-6" />
-                <a href={`mailto:${email}`} className="text-lg">
-                  {email}
-                </a>
-              </div>
-            )}
+      <div className="relative max-w-[1000px] mx-auto px-6 pt-14 pb-10">
+        <div className="flex flex-wrap gap-8 justify-between">
+          <div className="flex-[1_1_220px]">
+            <b className="block text-[26px]">{name}</b>
+            {subtitle}
+            {tagline && <p className="mt-3">{tagline}</p>}
           </div>
 
-          <div className="py-4 items-center justify-center">
-            <p className="text-xs text-white/60 mb-2 w-full text-center">
-              Desarrollado por
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-white/80">
-              {developers.map((developer, index) => (
-                <span
-                  className="hover:cursor-pointer"
-                  key={developer.name}
-                  onClick={() => window.open(developer.link, "_blank")}
+          {competitionLinks.length > 0 && (
+            <nav>
+              <SectionTitle>Competencia</SectionTitle>
+              <ul className="leading-8">
+                {competitionLinks.map((link) => (
+                  <li key={link.label}>
+                    <Link href={link.href} className="hover:underline">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {(instagramUrl || email) && (
+            <div>
+              <SectionTitle>Seguinos</SectionTitle>
+              {instagramUrl && (
+                <p className="my-3">
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block bg-white px-4 py-2 rounded-lg font-bold hover:underline"
+                    style={{ color: DARK_SHADE }}
+                  >
+                    @{instagramHandle}
+                  </a>
+                </p>
+              )}
+              {email && (
+                <p className="my-3">
+                  <a href={`mailto:${email}`} className="hover:underline">
+                    {email}
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {clubs.length > 0 && (
+          <div
+            id="clubes"
+            className="flex flex-wrap gap-3.5 justify-center mt-7 pt-5 border-t border-white/30"
+          >
+            {clubs.map((club) => (
+              <span
+                key={club.id}
+                title={club.name}
+                className="w-[42px] h-[42px] rounded-full grid place-items-center overflow-hidden"
+                style={{ backgroundColor: DARK_SHADE }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={club.logoUrl}
+                  alt={`Escudo de ${club.name}`}
+                  className="w-7 h-7 object-contain"
+                  loading="lazy"
+                />
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="relative text-xs" style={{ backgroundColor: DARK_SHADE }}>
+        <div className="max-w-[1000px] mx-auto px-6 py-3.5 flex flex-wrap gap-2 justify-between">
+          <span>
+            &copy; {new Date().getFullYear()} {name}. Todos los derechos reservados.
+          </span>
+          <span>
+            Desarrollado por{" "}
+            {developers.map((developer, index) => (
+              <span key={developer.name}>
+                <a
+                  href={developer.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
                 >
                   {developer.name}
-                  {index < developers.length - 1 && (
-                    <span className="ml-3 text-white/40">•</span>
-                  )}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-white/20 w-full max-w-md pt-6 text-center">
-            <p>
-              &copy; {copyrightYear} {name}. Todos los derechos reservados.
-            </p>
-          </div>
+                </a>
+                {index < developers.length - 1 && " · "}
+              </span>
+            ))}
+          </span>
         </div>
       </div>
     </footer>

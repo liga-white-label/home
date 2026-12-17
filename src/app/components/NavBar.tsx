@@ -5,9 +5,8 @@ import { Menu } from "@mui/icons-material";
 import Link from "next/link";
 import { useSidebar } from "../context/SideBarContext";
 import { tenantConfig } from "@/config/tenant";
-
-const DOCUMENTOS_URL =
-  "https://drive.google.com/drive/folders/1ZVW8BcneNEgpIa2Y44BpIjiL61qW9kQ0?usp=sharing";
+import { Suspense } from "react";
+import { SeasonSelector } from "./season/SeasonSelector";
 
 export const NavBar = () => {
   const { switchSidebar } = useSidebar();
@@ -49,14 +48,11 @@ export const NavBar = () => {
       <LinkNavigator />
 
       <div className="flex items-center gap-3">
-        <a
-          href={DOCUMENTOS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden lg:block text-base font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors"
-        >
-          Documentos
-        </a>
+        <div className="hidden lg:block">
+          <Suspense fallback={null}>
+            <SeasonSelector />
+          </Suspense>
+        </div>
 
         <button
           className="lg:hidden flex items-center justify-center h-9 w-9 rounded-full transition-colors text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"

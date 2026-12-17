@@ -9,6 +9,7 @@ import { useCampeonatoQuery } from "@/repositories/CampeonatoRepository";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { CampeonatoTypeEnum, Liga } from "@/app/models/Campeonato";
+import { TemporadaAnteriorBanner } from "@/app/components/temporadas/TemporadaAnteriorBanner";
 
 export default function Home() {
   const { idCampeonato } = useParams();
@@ -46,13 +47,23 @@ export default function Home() {
 
   const title = `${campeonato.name} ${campeonato.year}`;
 
-  switch (campeonato.type) {
-    case CampeonatoTypeEnum.ZONAL:
-      return <ZonalPageBase id={idCampeonato.toString()} title={title} />;
-    case CampeonatoTypeEnum.REGULAR:
-      return <LigaPageBase id={idCampeonato.toString()} title={title} />;
-    case CampeonatoTypeEnum.COPA:
-    default:
-      return <CopaPageBase id={idCampeonato.toString()} title={title} />;
-  }
+  const id = idCampeonato.toString();
+  const renderPage = () => {
+    switch (campeonato.type) {
+      case CampeonatoTypeEnum.ZONAL:
+        return <ZonalPageBase id={id} title={title} />;
+      case CampeonatoTypeEnum.REGULAR:
+        return <LigaPageBase id={id} title={title} />;
+      case CampeonatoTypeEnum.COPA:
+      default:
+        return <CopaPageBase id={id} title={title} />;
+    }
+  };
+
+  return (
+    <>
+      <TemporadaAnteriorBanner campeonatoId={id} />
+      {renderPage()}
+    </>
+  );
 }

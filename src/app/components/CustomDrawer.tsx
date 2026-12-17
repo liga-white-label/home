@@ -9,6 +9,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Campeonato } from "@/app/models/Campeonato";
 import { Categoria } from "@/app/models/Categoria";
 import { MenuEntry, useActiveCampeonatos } from "@/app/hooks/useActiveCampeonatos";
+import { useAllCampeonatosQuery } from "@/repositories/CampeonatoRepository";
+import { getPreviousYears } from "@/app/utils/seasons";
+import { useGoToSeason } from "@/app/hooks/useGoToSeason";
 
 const ChevronDown = ({ open }: { open: boolean }) => (
   <svg
@@ -29,27 +32,16 @@ const ChevronDown = ({ open }: { open: boolean }) => (
   </svg>
 );
 
-const DOCUMENTOS_URL =
-  "https://drive.google.com/drive/folders/1ZVW8BcneNEgpIa2Y44BpIjiL61qW9kQ0?usp=sharing";
-
-const INSTITUCIONAL_ITEMS = [
-  { label: "Autoridades", href: "/institucional/autoridades" },
-  { label: "Departamentos", href: "/institucional/departamentos" },
-  { label: "Reglamento y Estatuto", href: "/institucional/reglamento-y-estatuto" },
-  {
-    label: "Boletines",
-    href: "https://drive.google.com/drive/folders/1hvEhLrPRxTow07kCjpUf6MG0BotCps-j?usp=sharing",
-    external: true,
-  },
-];
-
 export const CustomDrawer = () => {
   const { sidebarOpen, handleClose } = useSidebar();
   const path = usePathname();
-  const [institucionalOpen, setInstitucionalOpen] = useState(false);
+  const [temporadasOpen, setTemporadasOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   const { isLoadingMenu, menuGrupos } = useActiveCampeonatos();
+  const { data: allCampeonatos } = useAllCampeonatosQuery();
+  const previousYears = getPreviousYears(allCampeonatos ?? []);
+  const goToSeason = useGoToSeason();
 
   const toggleGroup = (label: string) =>
     setOpenGroups((groups) => ({ ...groups, [label]: !groups[label] }));
@@ -157,19 +149,20 @@ export const CustomDrawer = () => {
             <p className="px-6 py-4 text-sm text-[var(--color-text-secondary)]">No hay torneos</p>
           )}
 
-          {/* Institucional accordion */}
+          {/* Temporadas anteriores accordion */}
           <div className="border-b border-[var(--color-border)]">
             <button
-              onClick={() => setInstitucionalOpen((v) => !v)}
-              className="w-full flex items-center justify-between px-6 py-4 text-base font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
+              onClick={() => setTemporadasOpen((v) => !v)}
+              disabled={previousYears.length === 0}
+              className="w-full flex items-center justify-between px-6 py-4 text-base font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Institucional
-              <ChevronDown open={institucionalOpen} />
+              {previousYears.length === 0 ? "No hay temporadas anteriores" : "Temporadas anteriores"}
+              {previousYears.length > 0 && <ChevronDown open={temporadasOpen} />}
             </button>
             <AnimatePresence initial={false}>
-              {institucionalOpen && (
+              {temporadasOpen && (
                 <motion.div
-                  key="institucional-content"
+                  key="temporadas-content"
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
@@ -177,45 +170,23 @@ export const CustomDrawer = () => {
                   style={{ overflow: "hidden" }}
                 >
                   <div className="pb-2" style={{ backgroundColor: "var(--color-surface-2)" }}>
-                    {INSTITUCIONAL_ITEMS.map((item) =>
-                      item.external ? (
-                        <a
-                          key={item.href}
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={handleClose}
-                          className="block px-6 py-2.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
-                        >
-                          {item.label}
-                        </a>
-                      ) : (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={handleClose}
-                          className="block px-6 py-2.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
-                        >
-                          {item.label}
-                        </Link>
-                      )
-                    )}
+                    {previousYears.map((year) => (
+                      <button
+                        key={year}
+                        onClick={() => {
+                          handleClose();
+                          goToSeason(year);
+                        }}
+                        className="block w-full text-left px-6 py-2.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
+                      >
+                        {year}
+                      </button>
+                    ))}
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-
-          {/* Documentos */}
-          <a
-            href={DOCUMENTOS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleClose}
-            className="px-6 py-4 text-base font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] transition-colors border-b border-[var(--color-border)]"
-          >
-            Documentos
-          </a>
         </nav>
       )}
     </Drawer>

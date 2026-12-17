@@ -17,6 +17,10 @@
   --color-border: color-mix(in srgb, var(--color-bg) 65%, white 35%);
   --color-text: #ffffff;
   --color-text-secondary: #d6d2cf;
+
+  /* Set by next/font on <html> (see MainLayout); fallbacks cover the first paint. */
+  --font-body: var(--font-barlow), system-ui, sans-serif;
+  --font-heading: var(--font-barlow-condensed), var(--font-body);
 }
 
 html {
@@ -24,11 +28,21 @@ html {
 }
 
 body {
+  font-family: var(--font-body);
   color: var(--color-text);
   background: var(--color-bg);
   min-height: 100vh;
   margin: 0;
   padding: 0 !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
 }
 
 @layer utilities {

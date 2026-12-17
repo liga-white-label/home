@@ -28,6 +28,16 @@ export default function MuiThemeProvider({
             paper: "var(--color-surface-2)",
           },
         },
+        // CssBaseline applies this to <body>, so it must match globals.css.
+        typography: {
+          fontFamily: "var(--font-body)",
+          h1: { fontFamily: "var(--font-heading)" },
+          h2: { fontFamily: "var(--font-heading)" },
+          h3: { fontFamily: "var(--font-heading)" },
+          h4: { fontFamily: "var(--font-heading)" },
+          h5: { fontFamily: "var(--font-heading)" },
+          h6: { fontFamily: "var(--font-heading)" },
+        },
       }),
     []
   );

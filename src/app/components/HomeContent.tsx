@@ -10,11 +10,27 @@ import NewsCarousel from "./home/NewsCarousel";
 import { ZonalHomeSection } from "./home/ZonalHomeSection";
 import { SeasonSwitchBadge } from "./season/SeasonSwitchBadge";
 import { useActiveCampeonatos } from "@/app/hooks/useActiveCampeonatos";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { Campeonato } from "@/app/models/Campeonato";
+import { isPreviousYear, parseAnioParam } from "@/app/utils/seasons";
+import TemporadaSection from "./temporadas/TemporadaSection";
+
+// Renders the previous-season section when the URL has a valid ?anio=YYYY.
+const TemporadaFromParams = ({ campeonatos }: { campeonatos: Campeonato[] }) => {
+  const searchParams = useSearchParams();
+  const anio = parseAnioParam(searchParams.get("anio"));
+
+  if (anio === null || !isPreviousYear(anio, campeonatos)) return null;
+
+  return <TemporadaSection year={anio} campeonatos={campeonatos} />;
+};
 
 const HomeContent = () => {
   const {
     isLoading,
     isError,
+    allCampeonatos,
     ligaActual,
     categorias,
     isLiga,
@@ -100,6 +116,12 @@ const HomeContent = () => {
           </p>
         </div>
       </div>
+
+      {allCampeonatos && (
+        <Suspense fallback={null}>
+          <TemporadaFromParams campeonatos={allCampeonatos} />
+        </Suspense>
+      )}
 
       <NewsCarousel />
 

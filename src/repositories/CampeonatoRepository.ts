@@ -5,7 +5,12 @@ import {
   RoundCup,
 } from "@/app/models/FaseCampeonato";
 import { httpClient } from "@/app/utils/httpClient";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
+import {
+  PageParams,
+  PageResponse,
+  STATS_PAGE_SIZE,
+} from "@/app/models/PageResponse";
 import { Copa } from "@/app/models/Campeonato";
 import { Liga } from "@/app/models/Campeonato";
 import { getCampeonatoMapper } from "@/app/models/Campeonato";
@@ -27,8 +32,18 @@ export class CampeonatoRepository {
     fases: (id: string) => ["fases-copa", id],
     oneFase: (idFase: string) => ["fases-copa", idFase],
     partido: (idPartido: string) => [idPartido],
-    goleadores: (idFase: string) => ["goleadores", idFase],
-    amarillas: (idFase: string) => ["amarillas", idFase],
+    goleadores: (idFase: string, page: number, size: number) => [
+      "goleadores",
+      idFase,
+      page,
+      size,
+    ],
+    amarillas: (idFase: string, page: number, size: number) => [
+      "amarillas",
+      idFase,
+      page,
+      size,
+    ],
     allGroupMatchesByFase: (faseId: string, dateNumber: number) => [
       "fases-grupos",
       faseId,
@@ -102,16 +117,18 @@ export class CampeonatoRepository {
     return data.map(playoffFaseMapper);
   };
 
-  getGoleadores = async (cupId: string) => {
-    const { data } = await httpClient.get<any>(
-      `tournament/cup/get-scorers?cupId=${cupId}`
+  getGoleadores = async (cupId: string, { page, size }: PageParams) => {
+    const { data } = await httpClient.get<PageResponse<any>>(
+      `tournament/cup/get-scorers`,
+      { params: { cupId, page, size } }
     );
     return data;
   };
 
-  getAmarillas = async (cupId: string) => {
-    const { data } = await httpClient.get<any>(
-      `tournament/cup/get-yellow-cards?cupId=${cupId}`
+  getAmarillas = async (cupId: string, { page, size }: PageParams) => {
+    const { data } = await httpClient.get<PageResponse<any>>(
+      `tournament/cup/get-yellow-cards`,
+      { params: { cupId, page, size } }
     );
     return data;
   };
@@ -258,18 +275,28 @@ export const useOneFasePlayoffCopaQuery = ({
     enabled: enabled,
   });
 
-export const useGoleadoresCopaQuery = (id: string) => {
+export const useGoleadoresCopaQuery = (
+  id: string,
+  page: number,
+  size: number = STATS_PAGE_SIZE
+) => {
   return useQuery({
-    queryKey: repo.keys.goleadores(id),
-    queryFn: () => repo.getGoleadores(id),
+    queryKey: repo.keys.goleadores(id, page, size),
+    queryFn: () => repo.getGoleadores(id, { page, size }),
+    placeholderData: keepPreviousData,
     enabled: id !== "",
   });
 };
 
-export const useAmarillasCopaQuery = (id: string) => {
+export const useAmarillasCopaQuery = (
+  id: string,
+  page: number,
+  size: number = STATS_PAGE_SIZE
+) => {
   return useQuery({
-    queryKey: repo.keys.amarillas(id),
-    queryFn: () => repo.getAmarillas(id),
+    queryKey: repo.keys.amarillas(id, page, size),
+    queryFn: () => repo.getAmarillas(id, { page, size }),
+    placeholderData: keepPreviousData,
     enabled: id !== "",
   });
 };

@@ -1,11 +1,17 @@
 import Image from "next/image";
 import { FC } from "react";
+import Pagination from "@mui/material/Pagination";
 import { abbreviateTeamName } from "../utils/stringUtils";
 import { RowEstadisticas } from "../models/FaseCampeonato";
 
 interface TablaEstadisticasProps {
   data: RowEstadisticas[];
   tipo: "amarillas" | "goleadores";
+  // Server-side pagination (0-based page). Rows arrive already sorted by the API.
+  page?: number;
+  pageSize?: number;
+  totalPages?: number;
+  onPageChange?: (page: number) => void;
 }
 
 // Fixed width so the logo + name block is centered as a unit while its contents
@@ -19,7 +25,14 @@ const TH = ({ children, className = "" }: { children: React.ReactNode; className
   </th>
 );
 
-export const TablaEstadisticas: FC<TablaEstadisticasProps> = ({ data, tipo }) => {
+export const TablaEstadisticas: FC<TablaEstadisticasProps> = ({
+  data,
+  tipo,
+  page = 0,
+  pageSize = 0,
+  totalPages = 1,
+  onPageChange,
+}) => {
   if (data.length === 0) {
     return (
       <div className="flex justify-center py-10">
@@ -30,10 +43,7 @@ export const TablaEstadisticas: FC<TablaEstadisticasProps> = ({ data, tipo }) =>
     );
   }
 
-  const sortedData = [...data].sort((a, b) => {
-    if (tipo === "goleadores") return (b.goles || 0) - (a.goles || 0);
-    return (b.tarjetas || 0) - (a.tarjetas || 0);
-  });
+  const startIndex = page * pageSize;
 
   return (
     <div className="w-full rounded-lg overflow-hidden" style={{ backgroundColor: "var(--color-surface-2)" }}>
@@ -48,14 +58,14 @@ export const TablaEstadisticas: FC<TablaEstadisticasProps> = ({ data, tipo }) =>
             </tr>
           </thead>
           <tbody>
-            {sortedData.map((row, index) => (
+            {data.map((row, index) => (
               <tr
                 key={index}
                 style={{ borderBottom: "1px solid var(--color-border)" }}
                 className="transition-colors hover:bg-[var(--color-surface-hover)]"
               >
                 <td className="py-3 pl-4 pr-4 text-[var(--color-text-secondary)] text-sm font-bold w-10">
-                  {index + 1}
+                  {startIndex + index + 1}
                 </td>
                 <td className="py-3 pl-6 pr-3 text-[var(--color-text)] text-sm font-medium">
                   {row.jugador}
@@ -86,6 +96,18 @@ export const TablaEstadisticas: FC<TablaEstadisticasProps> = ({ data, tipo }) =>
           </tbody>
         </table>
       </div>
+      {onPageChange && totalPages > 1 && (
+        <div className="flex justify-center py-3">
+          <Pagination
+            count={totalPages}
+            page={page + 1}
+            onChange={(_, value) => onPageChange(value - 1)}
+            color="primary"
+            shape="rounded"
+            size="small"
+          />
+        </div>
+      )}
     </div>
   );
 };

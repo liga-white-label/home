@@ -1,9 +1,11 @@
 "use client";
 import "../globals.css";
 import Script from "next/script";
+import { Suspense } from "react";
 import { NavBar } from "./NavBar";
 import { Footer } from "./Footer";
 import { CustomDrawer } from "./CustomDrawer";
+import { barlow, barlowCondensed } from "@/app/utils/fonts";
 
 export const MainLayout = ({
   children,
@@ -19,6 +21,7 @@ export const MainLayout = ({
   return (
     <html
       lang="en"
+      className={`${barlow.variable} ${barlowCondensed.variable}`}
       style={{
         ["--color-primary" as string]: primaryColor,
         ["--color-secondary" as string]: secondaryColor,
@@ -30,7 +33,9 @@ export const MainLayout = ({
           <NavBar />
           <main>{children}</main>
           <Footer />
-          <CustomDrawer />
+          <Suspense fallback={null}>
+            <CustomDrawer />
+          </Suspense>
         </div>
         <Script
           src="https://static.cloudflareinsights.com/beacon.min.js"
