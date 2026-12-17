@@ -87,6 +87,7 @@ const HomeContent = () => {
           <Image
             src={tenantConfig.home.heroBannerPath}
             alt=""
+            unoptimized
             fill
             priority
             className="object-cover"
