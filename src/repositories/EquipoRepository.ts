@@ -18,7 +18,7 @@ export class EquipoRepository {
   };
 
   getAll = async () => {
-    const { data } = await httpClient.get<any[]>("teams");
+    const { data } = await httpClient.get<any[]>("teams/get-all-teams");
     return data.map(getEquipoMapper);
   };
 
